@@ -1,0 +1,38 @@
+# docker compose -f deploy/docker-compose.yml up -d
+#
+# Run from the spotify-daylist directory. Put your values in a .env file next
+# to this one (DAYLIST_PLAYLIST, DAYLIST_TIMEZONE, ...) rather than inline.
+
+services:
+  daylist:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    image: daylist-tracker
+    container_name: daylist
+    restart: unless-stopped
+    environment:
+      # Required: your daylist's share link, URI, or bare ID.
+      DAYLIST_PLAYLIST: "${DAYLIST_PLAYLIST:?set DAYLIST_PLAYLIST in .env}"
+      # Dayparts are a local-time concept; containers default to UTC.
+      DAYLIST_TIMEZONE: "${DAYLIST_TIMEZONE:-UTC}"
+      # oembed and scrape need no credentials. Add webapi only if you have
+      # completed `daylist login` and mounted the resulting token.
+      DAYLIST_SOURCES: "${DAYLIST_SOURCES:-oembed,scrape}"
+      DAYLIST_OUTPUT: "${DAYLIST_OUTPUT:-jsonl:/data/daylist.jsonl,markdown:/data/daylist.md}"
+      DAYLIST_STATE_FILE: "/data/state.json"
+      DAYLIST_LOG_LEVEL: "${DAYLIST_LOG_LEVEL:-INFO}"
+      DAYLIST_LOG_JSON: "${DAYLIST_LOG_JSON:-false}"
+    volumes:
+      - daylist-data:/data
+      # To use the webapi source, authorize on your workstation and mount the
+      # token read-write (the tracker rewrites it on every refresh):
+      # - ~/.config/daylist/token.json:/home/daylist/.config/daylist/token.json
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  daylist-data:

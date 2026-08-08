@@ -1,0 +1,63 @@
+# systemd unit for the daylist tracker.
+#
+#   sudo cp deploy/daylist.service /etc/systemd/system/
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now daylist
+#   journalctl -u daylist -f
+#
+# Adjust User, WorkingDirectory, and the paths below to match your box.
+
+[Unit]
+Description=Spotify daylist tracker
+Documentation=https://github.com/passyur/passyur.github.io/tree/main/spotify-daylist
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=daylist
+Group=daylist
+WorkingDirectory=/var/lib/daylist
+
+Environment=DAYLIST_CONFIG=/etc/daylist/config.toml
+Environment=DAYLIST_STATE_FILE=/var/lib/daylist/state.json
+Environment=DAYLIST_OUTPUT=jsonl:/var/lib/daylist/daylist.jsonl
+# Put secrets in a root-owned 0600 file rather than in this unit:
+#   DAYLIST_CLIENT_ID=...
+#   DAYLIST_PLAYLIST=https://open.spotify.com/playlist/...
+EnvironmentFile=-/etc/daylist/env
+
+ExecStart=/usr/local/bin/daylist run
+# SIGHUP re-reads the config without dropping the schedule.
+ExecReload=/bin/kill -HUP $MAINPID
+
+# The tracker exits only on SIGTERM, so any exit is unexpected -- restart it.
+Restart=always
+RestartSec=30s
+# If it is crash-looping, back off rather than hammering Spotify.
+StartLimitIntervalSec=600
+StartLimitBurst=5
+
+# The process needs to read its config and token and write its outputs. It has
+# no reason to touch anything else.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/daylist
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictNamespaces=true
+RestrictSUIDSGID=true
+LockPersonality=true
+MemoryDenyWriteExecute=true
+SystemCallFilter=@system-service
+SystemCallErrorNumber=EPERM
+
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=daylist
+
+[Install]
+WantedBy=multi-user.target

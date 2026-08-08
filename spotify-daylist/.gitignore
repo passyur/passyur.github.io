@@ -1,0 +1,27 @@
+# Local config and anything it points at
+daylist.toml
+daylist.json
+config/
+data/
+*.db
+*.db-wal
+*.db-shm
+
+# Credentials and run state -- never commit these
+token.json
+state.json
+*.corrupt-*
+
+# Python / uv
+# uv.lock is committed on purpose -- reproducible unattended deploys.
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+venv/
+.mypy_cache/
+.pytest_cache/
+.coverage
+htmlcov/

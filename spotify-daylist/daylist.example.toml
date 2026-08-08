@@ -1,0 +1,81 @@
+# daylist tracker configuration
+#
+# Copy to daylist.toml and edit. Only two things really matter to start:
+# spotify.playlist (where to look) and [[outputs]] (where to write).
+#
+# Every value here can also come from the environment -- see the README table.
+# Environment wins over this file, which is what makes the systemd and Docker
+# deployments work without a checked-in secret.
+
+[spotify]
+# Create an app at https://developer.spotify.com/dashboard to get a client id,
+# and add the redirect URI below to its settings. Leave blank to run with only
+# the credential-free sources (oembed, scrape).
+client_id = ""
+client_secret = ""                       # optional; PKCE does not need it
+redirect_uri = "http://127.0.0.1:8888/callback"
+
+# Your daylist: open it in Spotify, Share -> Copy link, and paste it here.
+# A share link, a spotify:playlist: URI, or the bare ID all work.
+# `daylist discover` can find it for you once you have run `daylist login`.
+playlist = ""
+
+token_file = "~/.config/daylist/token.json"
+
+[tracker]
+# Blank means the machine's local zone. Set it explicitly if the box runs UTC
+# but you want dayparts to line up with where you actually are.
+timezone = ""
+
+# Tried in order; the first that works wins.
+sources = ["webapi", "oembed", "scrape"]
+
+poll_interval = 900                      # normal cadence, seconds
+fast_poll_interval = 120                 # near a daypart boundary
+boundary_window = 1800                   # how early to start polling fast
+max_backoff = 3600                       # ceiling for retry backoff
+request_timeout = 15
+state_file = "~/.local/state/daylist/state.json"
+record_unchanged = false                 # true logs every poll, not just changes
+
+# Approximate local times the daylist rolls over. Pacing hints only -- these
+# never gate what gets recorded, so a wrong guess costs a few extra requests
+# and nothing else.
+[tracker.segment_times]
+"early morning" = "05:00"
+morning = "09:00"
+afternoon = "12:00"
+evening = "17:00"
+"late night" = "21:00"
+
+# Any number of outputs, in any combination of formats.
+# Run `daylist formats` to see every format and the fields available.
+
+[[outputs]]
+format = "jsonl"
+path = "data/daylist.jsonl"
+
+[[outputs]]
+format = "markdown"
+path = "data/daylist.md"
+
+# [[outputs]]
+# format = "csv"
+# path = "data/daylist.csv"
+# columns = ["local_date", "local_time", "segment", "title"]
+
+# [[outputs]]
+# format = "sqlite"
+# path = "data/daylist.db"
+
+# Define your own line format over any of the available fields.
+# [[outputs]]
+# format = "template"
+# path = "data/daylist.txt"
+# template = "{local_date} {local_time} [{segment}] {title}"
+# header = "# daylist history"
+
+[logging]
+level = "INFO"
+file = ""                                # blank = stderr only
+json = false                             # true for one JSON object per line
