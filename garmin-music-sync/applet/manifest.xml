@@ -1,0 +1,41 @@
+<?xml version="1.0"?>
+<!--
+  Audio content provider manifest.
+
+  NOTE: the application id below is a placeholder. Connect IQ requires a real
+  generated UUID - use the SDK's app-ID generator before building, or the app
+  will collide with anything else using this value.
+
+  The products list should be trimmed to the music-capable devices you actually
+  own. ACP apps only install on watches with onboard music storage.
+-->
+<iq:manifest xmlns:iq="http://www.garmin.com/xml/connectiq" version="3">
+    <iq:application
+        entry="PersonalMusicApp"
+        id="00000000000000000000000000000000"
+        launcherIcon="@Drawables.LauncherIcon"
+        minApiLevel="3.0.0"
+        name="@Strings.AppName"
+        type="audio-content-provider-app">
+
+        <iq:products>
+            <iq:product id="fenix7"/>
+            <iq:product id="fr255music"/>
+            <iq:product id="fr265"/>
+            <iq:product id="fr955"/>
+            <iq:product id="venu2"/>
+            <iq:product id="vivoactive5"/>
+        </iq:products>
+
+        <!-- Communications is the only permission an ACP app needs: content
+             arrives over HTTP and is written to the media sandbox by the
+             system, not by us. -->
+        <iq:permissions>
+            <iq:uses-permission id="Communications"/>
+        </iq:permissions>
+
+        <iq:languages>
+            <iq:language>eng</iq:language>
+        </iq:languages>
+    </iq:application>
+</iq:manifest>

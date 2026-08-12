@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  You must supply launcher_icon.png alongside this file before the project will
+  build - it is not checked in. Connect IQ expects a small square PNG; 40x40 is
+  a safe default across current music-capable watches.
+-->
+<drawables>
+    <bitmap id="LauncherIcon" filename="launcher_icon.png"/>
+</drawables>
